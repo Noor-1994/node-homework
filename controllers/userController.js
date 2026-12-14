@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 const util = require("util");
 const { randomUUID } = require("crypto");
@@ -39,10 +38,7 @@ async function hashPassword(password) {
 }
 
 async function comparePassword(inputPassword, storedHash) {
-  if (
-    typeof inputPassword !== "string" ||
-    typeof storedHash !== "string"
-  ) {
+  if (typeof inputPassword !== "string" || typeof storedHash !== "string") {
     return false;
   }
 
@@ -91,6 +87,7 @@ const register = async (req, res, next) => {
 
       delete req.body.recaptchaToken;
     } else if (
+      process.env.NODE_ENV === "test" &&
       process.env.RECAPTCHA_BYPASS &&
       req.get("X-Recaptcha-Test") === process.env.RECAPTCHA_BYPASS
     ) {
@@ -98,12 +95,9 @@ const register = async (req, res, next) => {
     }
 
     if (!isPerson) {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Bot verification failed. Please complete the reCAPTCHA.",
-        });
+      return res.status(400).json({
+        message: "Bot verification failed. Please complete the reCAPTCHA.",
+      });
     }
 
     const { error, value } = userSchema.validate(req.body || {}, {
@@ -215,7 +209,7 @@ const logon = async (req, res, next) => {
 
     const passwordMatches = await comparePassword(
       password,
-      user.hashedPassword
+      user.hashedPassword,
     );
 
     if (!passwordMatches) {
