@@ -1,4 +1,3 @@
-
 const prisma = require("../db/prisma");
 
 const getUserAnalytics = async (req, res, next) => {
@@ -52,18 +51,16 @@ const getUserAnalytics = async (req, res, next) => {
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-    const weeklyProgress = await prisma.task.groupBy({
-      by: ["createdAt"],
-      where: {
-        userId,
-        createdAt: {
-          gte: oneWeekAgo,
-        },
-      },
-      _count: {
-        id: true,
-      },
-    });
+    const weeklyProgress = await prisma.$queryRaw`
+      SELECT
+        DATE_TRUNC('day', created_at) AS date,
+        COUNT(*)::int AS count
+      FROM tasks
+      WHERE user_id = ${userId}
+        AND created_at >= ${oneWeekAgo}
+      GROUP BY DATE_TRUNC('day', created_at)
+      ORDER BY date ASC
+    `;
 
     return res.status(200).json({
       taskStats,
@@ -152,8 +149,7 @@ const searchTasks = async (req, res, next) => {
       });
     }
 
-    const limit =
-      req.query.limit === undefined ? 20 : Number(req.query.limit);
+    const limit = req.query.limit === undefined ? 20 : Number(req.query.limit);
 
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
       return res.status(400).json({
