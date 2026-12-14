@@ -1,1 +1,85 @@
 https://node-homework-1qxd.onrender.com
+
+Node.js Assignment 11 - Final Project Summary
+
+Deployment URL:
+https://node-homework-1qxd.onrender.com
+
+Backend Features:
+- User registration with reCAPTCHA verification.
+- Secure password hashing using scrypt.
+- User login and logout using JWT authentication.
+- Protected task CRUD operations.
+- Input validation and error handling.
+- Security middleware including Helmet, rate limiting, and XSS sanitization.
+- Protected analytics API endpoints.
+
+Additional Backend Features - Analytics:
+
+All analytics endpoints are protected by JWT authentication.
+
+1. User Analytics
+
+Endpoint:
+GET /api/analytics/users/:id
+
+Description:
+Returns task statistics, the user's 10 most recent tasks, and weekly progress data.
+
+Path parameter:
+- id: User ID.
+
+Example:
+GET /api/analytics/users/1
+
+2. Users with Statistics and Pagination
+
+Endpoint:
+GET /api/analytics/users
+
+Description:
+Returns users with task counts and up to five incomplete tasks per user.
+
+Query parameters:
+- page: Page number (default: 1).
+- limit: Number of users per page (default: 10, maximum: 100).
+
+Example:
+GET /api/analytics/users?page=1&limit=10
+
+The response includes pagination information:
+- page
+- limit
+- total
+- pages
+- hasNext
+- hasPrev
+
+3. Task Search
+
+Endpoint:
+GET /api/analytics/tasks/search
+
+Description:
+Searches task titles and user names using PostgreSQL case-insensitive matching.
+
+Query parameters:
+- q: Search term (minimum 2 characters).
+- limit: Maximum number of results (default: 20, maximum: 100).
+
+Example:
+GET /api/analytics/tasks/search?q=profile&limit=20
+
+The response includes:
+- results
+- query
+- count
+
+Testing:
+1. Start the backend application.
+2. Register or log in to obtain an authenticated JWT cookie.
+3. Use the authenticated session to access the analytics endpoints.
+4. Test pagination with different page and limit values.
+5. Test task search with different search terms.
+6. Verify that invalid inputs return appropriate validation errors.
+7. Verify that unauthenticated requests cannot access protected analytics routes.
